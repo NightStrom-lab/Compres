@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ZIP Compressor</title>
+<style>
+body{
+    background:#111;
+    color:white;
+    text-align:center;
+    font-family:Arial;
+    padding:40px;
+}
+.container{
+    background:#1c1c1c;
+    padding:30px;
+    border-radius:12px;
+    max-width:500px;
+    margin:auto;
+}
+button{
+    background:#00ff88;
+    border:none;
+    padding:10px 20px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+}
+#status{margin-top:15px;}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>ZIP Server Compressor</h2>
+<p>1MB - 100MB</p>
+<input type="file" id="fileInput" accept=".zip">
+<br><br>
+<button onclick="upload()">Compress</button>
+<div id="status"></div>
+</div>
+
+<script>
+async function upload(){
+    const file = document.getElementById("fileInput").files[0];
+    const status = document.getElementById("status");
+
+    if(!file){
+        status.innerHTML="Pilih file dulu.";
+        return;
+    }
+
+    const sizeMB = file.size / (1024*1024);
+    if(sizeMB < 1 || sizeMB > 100){
+        status.innerHTML="File harus 1MB - 100MB.";
+        return;
+    }
+
+    status.innerHTML="Uploading & compressing...";
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const res = await fetch("/api/compres", {
+        method:"POST",
+        body:formData
+    });
+
+    if(!res.ok){
+        status.innerHTML="Gagal compress.";
+        return;
+    }
+
+    const blob = await res.blob();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = file.name.replace(".zip",".compressed.zip");
+    link.click();
+
+    status.innerHTML="Selesai.";
+}
+</script>
+
+</body>
+</html>
