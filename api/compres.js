@@ -1,34 +1,36 @@
-import formidable from "formidable";
-import fs from "fs";
-import AdmZip from "adm-zip";
+const formidable = require("formidable");
+const fs = require("fs");
+const AdmZip = require("adm-zip");
 
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};
-
-export default async function handler(req, res) {
+module.exports = async (req, res) => {
 
   if (req.method !== "POST") {
     return res.status(405).send("Method not allowed");
   }
 
-  const form = formidable({ multiples: false });
+  const form = new formidable.IncomingForm({
+    multiples: false,
+    keepExtensions: true
+  });
 
-  form.parse(req, async (err, fields, files) => {
+  form.parse(req, (err, fields, files) => {
+
     if (err) {
+      console.error(err);
       return res.status(500).send("Upload error");
     }
 
     const file = files.file;
-    const filePath = file.filepath;
+
+    if (!file) {
+      return res.status(400).send("No file uploaded");
+    }
+
+    const filePath = file.filepath || file.path;
 
     try {
-      // Buka zip asli
-      const zip = new AdmZip(filePath);
 
-      // Buat zip baru (re-compress)
+      const zip = new AdmZip(filePath);
       const newZip = new AdmZip();
 
       zip.getEntries().forEach(entry => {
@@ -45,10 +47,18 @@ export default async function handler(req, res) {
         "attachment; filename=compressed.zip"
       );
 
-      res.send(buffer);
+      return res.status(200).send(buffer);
 
     } catch (e) {
-      res.status(500).send("Compression failed");
+      console.error(e);
+      return res.status(500).send("Compression failed");
     }
+
   });
-}
+};
+
+module.exports.config = {
+  api: {
+    bodyParser: false
+  }
+};
