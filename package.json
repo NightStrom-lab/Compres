@@ -1,0 +1,9 @@
+{
+  "name": "zip-compressor",
+  "version": "1.0.0",
+  "dependencies": {
+    "archiver": "^5.3.1",
+    "formidable": "^3.5.0",
+    "unzipper": "^0.10.11"
+  }
+}
